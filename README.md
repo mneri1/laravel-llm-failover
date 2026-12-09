@@ -34,15 +34,20 @@ GROQ_API_KEY=...
 use Mneri\LlmFailover\Exceptions\AllProvidersFailed;
 use Mneri\LlmFailover\Failover;
 
-$reply = app(Failover::class)->chat(
-    system: 'Answer in one sentence.',
-    messages: [['role' => 'user', 'content' => 'What is Laravel?']],
-);
+try {
+    $reply = app(Failover::class)->chat(
+        system: 'Answer in one sentence.',
+        messages: [['role' => 'user', 'content' => 'What is Laravel?']],
+    );
 
-$reply->text;          // "Laravel is a PHP web framework ..."
-$reply->provider;      // "gemini:gemini-2.5-flash" or "groq:openai/gpt-oss-120b"
-$reply->inputTokens;   // when the provider reports usage, else null
-$reply->outputTokens;
+    $reply->text;          // "Laravel is a PHP web framework ..."
+    $reply->provider;      // "gemini:gemini-2.5-flash" or "groq:openai/gpt-oss-120b"
+    $reply->inputTokens;   // when the provider reports usage, else null
+    $reply->outputTokens;
+} catch (AllProvidersFailed $e) {
+    report($e);            // $e->failures holds the last error per provider
+    // show your own fallback here
+}
 ```
 
 `messages` is the conversation so far, oldest first, ending on a user turn. Roles are `user` and `assistant`.
